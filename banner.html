@@ -1,0 +1,93 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>System Status Banner</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            padding: 50px;
+        }
+
+        #banner {
+            background-color: lightblue;
+            padding: 25px;
+            margin: 20px;
+            border-radius: 10px;
+            font-size: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background-color: blue;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>System Monitor</h1>
+
+    <div id="banner">
+        Welcome! System is Ready.
+    </div>
+
+    <button id="checkBtn">Check System Status</button>
+
+    <script>
+
+        const banner = document.getElementById("banner");
+        const button = document.getElementById("checkBtn");
+
+        const updateBanner = (message, color) => {
+            banner.innerText = message;
+            banner.style.backgroundColor = color;
+        };
+
+        const checkSystem = () => {
+
+            updateBanner("System is Checking...", "orange");
+
+            return new Promise((resolve, reject) => {
+
+                setTimeout(() => {
+
+                    let online = Math.random() > 0.5;
+
+                    if (online) {
+                        resolve("System is Online");
+                    } else {
+                        reject("System is Offline");
+                    }
+
+                }, 2000);
+
+            });
+        };
+
+        button.addEventListener("click", () => {
+
+            checkSystem()
+
+                .then((message) => {
+                    updateBanner(message, "lightgreen");
+                })
+
+                .catch((error) => {
+                    updateBanner(error, "lightcoral");
+                });
+
+        });
+
+        updateBanner("Welcome! System is Ready.", "lightblue");
+
+    </script>
+
+</body>
+</html>
