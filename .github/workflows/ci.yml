@@ -1,33 +1,69 @@
 
-name: Backend CI
+name: PulseWorks AI CI
 
-# When should this workflow run?
+# Run workflow when code is pushed or a pull request is created
 on:
   push:
-    branches: [main]
-
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
-  test:
+  backend-test:
+    name: Backend Tests
     runs-on: ubuntu-latest
 
+    defaults:
+      run:
+        working-directory: backend
+
     steps:
-      # Step 1: Get GitHub code
-      - name: Checkout code
+      - name: Get project code
         uses: actions/checkout@v4
 
-      # Step 2: Install Node.js
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
 
-      # Step 3: Install packages
-      - name: Install dependencies
+      - name: Install backend packages
         run: npm ci
 
-      # Step 4: Run tests
-      - name: Run tests
+      - name: Run backend tests
         run: npm test
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          NODE_ENV: test
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Get project code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install frontend packages
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+        env:
+          VITE_API_URL: https://pulseworks-ai.onrender.com
+          VITE_SOCKET_URL: https://pulseworks-ai.onrender.com
