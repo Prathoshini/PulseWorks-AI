@@ -14,7 +14,7 @@ snyk-security:
     - name: Install Snyk
       run: npm install -g snyk
 
-    # First: Backend
+    # Backend scan
     - name: Install backend dependencies
       working-directory: backend
       run: npm ci
@@ -25,7 +25,7 @@ snyk-security:
       env:
         SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
-    # Second: Frontend
+    # Frontend scan
     - name: Install frontend dependencies
       working-directory: client
       run: npm ci
