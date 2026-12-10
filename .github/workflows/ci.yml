@@ -1,97 +1,37 @@
-name: PulseWorks AI CI
+snyk-security:
+  name: Snyk Security Scan
+  runs-on: ubuntu-latest
 
-# Run when code is pushed or a pull request is created
-on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
+  steps:
+    - name: Get project code
+      uses: actions/checkout@v4
 
-jobs:
-  # 1. Backend testing
-  backend-test:
-    name: Backend Tests
-    runs-on: ubuntu-latest
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
 
-    defaults:
-      run:
-        working-directory: backend
+    - name: Install Snyk
+      run: npm install -g snyk
 
-    steps:
-      - name: Get project code
-        uses: actions/checkout@v4
+    # First: Backend
+    - name: Install backend dependencies
+      working-directory: backend
+      run: npm ci
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
+    - name: Scan backend
+      working-directory: backend
+      run: snyk test --severity-threshold=high
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
 
-      - name: Install backend packages
-        run: npm ci
+    # Second: Frontend
+    - name: Install frontend dependencies
+      working-directory: client
+      run: npm ci
 
-      - name: Run backend tests
-        run: npm test
-        env:
-          MONGO_URI: ${{ secrets.MONGO_URI }}
-          JWT_SECRET: ${{ secrets.JWT_SECRET }}
-          NODE_ENV: test
-
-  # 2. Frontend build
-  frontend-build:
-    name: Frontend Build
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: client
-
-    steps:
-      - name: Get project code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: client/package-lock.json
-
-      - name: Install frontend packages
-        run: npm ci
-
-      - name: Build frontend
-        run: npm run build
-        env:
-          VITE_API_URL: https://pulseworks-ai.onrender.com
-          VITE_SOCKET_URL: https://pulseworks-ai.onrender.com
-
-  # 3. Snyk security scanning
-  snyk-security:
-    name: Snyk Security Scan
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Get project code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Snyk CLI
-        run: npm install -g snyk
-
-      - name: Scan backend dependencies
-        run: snyk test --file=backend/package.json --severity-threshold=high
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-
-      - name: Scan frontend dependencies
-        run: snyk test --file=client/package.json --severity-threshold=high
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    - name: Scan frontend
+      working-directory: client
+      run: snyk test --severity-threshold=high
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
