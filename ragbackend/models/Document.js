@@ -1,20 +1,17 @@
 import mongoose from "mongoose";
 
 const documentSchema = new mongoose.Schema({
+
   userId: {
     type: String,
     required: true,
     index: true
   },
 
-  fileName: String,
-
-  chunks: [
-    {
-      text: String,
-      embedding: [Number]
-    }
-  ]
+  fileName: {
+    type: String,
+    required: true
+  }
 
 }, { timestamps: true });
 
